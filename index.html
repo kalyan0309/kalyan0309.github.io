@@ -172,22 +172,22 @@
         <li>
           <span class="step">Fetch tenders</span>
           <span class="kind">code</span>
-          <span class="what">Asynchronous pull from the Swiss public tender portal into SQL Server</span>
+          <span class="what">Asynchronous pull of tenders and sub-tenders from the Swiss public tender portal</span>
         </li>
         <li>
           <span class="step">Filter</span>
           <span class="kind">code</span>
-          <span class="what">Business rules on procurement category, postal code and canton</span>
+          <span class="what">Business rules on procurement category, postal code and canton. Relevant tenders go into SQL Server</span>
         </li>
         <li class="is-model">
-          <span class="step">Summarise and classify</span>
+          <span class="step">Extract key details</span>
           <span class="kind">language model</span>
-          <span class="what">Scope, requirements, risks and service lines for each shortlisted tender</span>
+          <span class="what">Scope, requirements, risks and certificates, from tenders in different languages</span>
         </li>
         <li class="is-people">
           <span class="step">Bid or no bid</span>
           <span class="kind">people</span>
-          <span class="what">The business team decides, and the reason is kept</span>
+          <span class="what">Decision makers are notified in Teams. The business team decides, and the reason is kept</span>
         </li>
       </ol>
       <figcaption>How the tender platform below divides its work. A solid outline is ordinary code, a dashed outline is a language model, and the filled box is a person deciding.</figcaption>
@@ -208,18 +208,18 @@
           <p class="stack">Python, FastAPI, SQL Server, Azure AI Foundry, Microsoft Teams</p>
         </div>
         <div class="body">
-          <p>Swiss public-sector tenders are published on simap.ch. Bid teams used to monitor the portal by hand. The platform now pulls the tenders, narrows them to the relevant ones, summarises them and tells the decision makers.</p>
+          <p>Swiss public-sector tenders are published on simap.ch. Bid teams used to monitor the portal by hand. The platform now pulls the tenders, narrows them to the relevant ones, extracts the key details and tells the decision makers.</p>
 
           <h4>How it works</h4>
           <ol>
-            <li><strong>Ingestion.</strong> Fetches tender information from the simap.ch API into SQL Server, detects new and corrected tenders, and emails the admins how many tenders were added or updated after each pull.</li>
-            <li><strong>Filtering.</strong> Business rules on CPV codes (the procurement categories), postal codes and cantons pick the relevant tenders before any model is called.</li>
-            <li><strong>AI analysis.</strong> A model on Azure AI Foundry summarises the scope, key requirements, eligibility criteria, risks and certifications (including ISO), and gives information to support the bid decision. Each tender is also classified by service line, and a tender can carry more than one.</li>
-            <li><strong>Decision.</strong> Decision makers get a Microsoft Teams notification for each tender. The bid or no-bid decision stays with the business team, and the decision and any rejection reason are stored. The simap.ch API does not give access to the RFP documents (they sit behind a login and two-factor authentication), so decision makers upload them by hand.</li>
+            <li><strong>Fetching and filtering.</strong> Fetches tenders and their sub-tenders from the simap.ch API. Business rules on CPV codes (the procurement categories), postal codes and cantons filter out the ones that are not relevant, before any model is called.</li>
+            <li><strong>Ingestion.</strong> The relevant tenders and sub-tenders are ingested into SQL Server. The platform detects new and corrected tenders and emails the admins how many were added or updated after each pull.</li>
+            <li><strong>AI analysis.</strong> Models on Azure AI Foundry process each tender and sub-tender, including ones written in different languages (English and German among them). They extract the scope, requirements, risks, eligibility criteria and the certificates requested (including ISO), identify follow-up questions to ask, and give information to support the bid decision. Users can view the extracted details in different languages.</li>
+            <li><strong>Classification and decision.</strong> Each tender is classified by Computacenter service line (managed services, professional services or technology sourcing), and a tender can carry more than one. Once a tender is processed, the decision makers are notified in Microsoft Teams with the details and come to the platform to review it. The bid or no-bid decision stays with the business team, and the decision and any rejection reason are stored. The simap.ch API does not give access to the RFP documents (they sit behind a login and two-factor authentication), so decision makers upload them by hand.</li>
           </ol>
 
           <h4>My part</h4>
-          <p>I built the backend in Python and FastAPI and designed the database schema. Fetching tenders asynchronously and writing to the database in batches cut a full ingestion run from about 10–15 minutes to 1–2 minutes. That figure covers ingestion only, not the model calls.</p>
+          <p>I built the entire backend in Python and FastAPI, from tender ingestion through to processing tenders and sub-tenders with the models, and I designed the database schema. Fetching tenders asynchronously and writing to the database in batches cut a full ingestion run from about 10–15 minutes to 1–2 minutes. That figure covers ingestion only, not the model calls.</p>
         </div>
       </article>
 
